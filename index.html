@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Insumos y Materia Prima</title>
+<link rel="icon" href="img/logo.jpg" type="image/jpeg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="logo-data.js"></script>
+<script src="materiales-data.js"></script>
+</head>
+<body>
+
+<div class="bg-decor no-print" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<main id="app">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen" id="screen-home">
+    <div class="card">
+      <div class="home-hero">
+        <div class="logo-box"><img src="img/logo.jpg" alt="Transfergraphic"></div>
+        <h1>Examen de <span class="text-gradient">Insumos y/o Materia Prima</span></h1>
+        <p>Identificación de insumos utilizados en los procesos de producción</p>
+      </div>
+
+      <div class="fila-2">
+        <div class="campo">
+          <label class="field-label" for="in-nombre">Nombre del alumno</label>
+          <input type="text" id="in-nombre" placeholder="Escribe tu nombre completo">
+        </div>
+        <div class="campo">
+          <label class="field-label" for="in-fecha">Fecha</label>
+          <input type="date" id="in-fecha">
+        </div>
+      </div>
+
+      <label class="field-label">¿Qué examen deseas presentar?</label>
+      <div class="opciones-examen">
+        <div class="opcion-examen" data-modo="serigrafia">
+          <span class="ico">🖨️</span>
+          <div class="nom">Serigrafía</div>
+          <div class="desc">Solo este proceso</div>
+        </div>
+        <div class="opcion-examen" data-modo="rotograbado">
+          <span class="ico">🌀</span>
+          <div class="nom">Rotograbado</div>
+          <div class="desc">Solo este proceso</div>
+        </div>
+        <div class="opcion-examen" data-modo="ambos">
+          <span class="ico">📋</span>
+          <div class="nom">Ambos</div>
+          <div class="desc">Serigrafía y Rotograbado</div>
+        </div>
+      </div>
+      <div class="msg-error" id="home-error" hidden>Por favor escribe tu nombre antes de comenzar.</div>
+    </div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section class="screen" id="screen-exam" hidden>
+    <div class="progreso-wrap">
+      <span id="prog-texto">Examen 1 de 1</span>
+      <div class="progreso-bar"><div id="prog-fill" style="width:50%"></div></div>
+    </div>
+
+    <div class="card">
+      <h2 class="titulo-proceso" id="ex-titulo">—</h2>
+      <div class="datos-alumno">Alumno: <strong id="ex-nombre">—</strong> &nbsp;·&nbsp; Fecha: <strong id="ex-fecha">—</strong></div>
+
+      <p class="pregunta-titulo">1. Selecciona los 5 insumos y/o materia prima que necesitas para realizar esta operación</p>
+      <p class="pregunta-sub">Marca únicamente 5 de las siguientes opciones.</p>
+      <span class="contador-sel" id="q1-contador">0 / 5 seleccionados</span>
+      <div class="lista-check" id="q1-lista"></div>
+    </div>
+
+    <div class="card">
+      <p class="pregunta-titulo">2. Relaciona cada imagen con el insumo y/o materia prima correspondiente</p>
+      <p class="pregunta-sub">Elige el nombre correcto en el menú debajo de cada fotografía.</p>
+      <div class="grid-imagenes" id="q2-grid"></div>
+    </div>
+
+    <div class="msg-error" id="exam-error" hidden></div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen" id="screen-results" hidden>
+    <div class="vista-pantalla">
+      <div class="card resultado-header">
+        <div style="font-size:.85rem;color:var(--texto-sec);font-weight:700;text-transform:uppercase;letter-spacing:.03em;" id="res-titulo">—</div>
+        <div class="score-ring" id="res-score-ring"><span><span id="res-nota10">0.0</span><small>/10</small></span></div>
+        <div class="resultado-pct" id="res-detalle">0 de 0 aciertos</div>
+        <div class="barra-resumen">
+          <span class="chip ok" id="res-chip-q1">Pregunta 1</span>
+          <span class="chip ok" id="res-chip-q2">Pregunta 2</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="pregunta-titulo">Revisión — Pregunta 1</p>
+        <table class="tabla-rev">
+          <thead><tr><th>Insumo</th><th>Tu respuesta</th><th></th></tr></thead>
+          <tbody id="res-tabla-q1"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <p class="pregunta-titulo">Revisión — Pregunta 2</p>
+        <table class="tabla-rev">
+          <thead><tr><th>Imagen</th><th>Tu respuesta</th><th>Correcta</th><th></th></tr></thead>
+          <tbody id="res-tabla-q2"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="display:flex; gap:.6rem; flex-wrap:wrap; justify-content:flex-end;">
+        <button class="btn btn-secundario" id="btn-imprimir">📄 Descargar Reporte PDF</button>
+        <button class="btn btn-primario" id="btn-siguiente">Continuar →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY (ambos) ============ -->
+  <section class="screen" id="screen-summary" hidden>
+    <div class="vista-pantalla">
+      <div class="card resultado-header">
+        <div style="font-size:.85rem;color:var(--texto-sec);font-weight:700;text-transform:uppercase;letter-spacing:.03em;">Resultado final — Serigrafía y Rotograbado</div>
+        <div class="score-ring" id="sum-score-ring"><span><span id="sum-nota10">0.0</span><small>/10</small></span></div>
+        <div class="resultado-pct" id="sum-detalle">0 de 0 aciertos totales</div>
+      </div>
+      <div class="card">
+        <table class="tabla-rev">
+          <thead><tr><th>Proceso</th><th>Aciertos</th><th>Calificación</th></tr></thead>
+          <tbody id="sum-tabla"></tbody>
+        </table>
+      </div>
+      <div class="card" style="display:flex; gap:.6rem; flex-wrap:wrap; justify-content:flex-end;">
+        <button class="btn btn-secundario" id="sum-btn-imprimir">📄 Descargar Reporte PDF</button>
+        <button class="btn btn-primario" id="sum-btn-reiniciar">Regresar al inicio</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pie no-print">
+  <img src="img/logo.jpg" alt="Transfergraphic">
+  <span>Transfergraphic — Vulcanizable Labels</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
