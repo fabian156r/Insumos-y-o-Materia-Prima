@@ -53,6 +53,15 @@
     }
     return a;
   }
+  // Fecha de hoy en hora local (AAAA-MM-DD). toISOString() usa UTC y por la noche
+  // adelantaba un día la fecha.
+  function fechaLocalISO(){
+    var d = new Date();
+    var mm = ("0" + (d.getMonth() + 1)).slice(-2);
+    var dd = ("0" + d.getDate()).slice(-2);
+    return d.getFullYear() + "-" + mm + "-" + dd;
+  }
+
   function formatoFechaLegible(iso){
     if(!iso) return "—";
     var p = iso.split("-");
@@ -62,7 +71,7 @@
   }
 
   // ---------- HOME ----------
-  $("in-fecha").value = new Date().toISOString().slice(0,10);
+  $("in-fecha").value = fechaLocalISO();
 
   document.querySelectorAll(".opcion-examen").forEach(function(el){
     el.addEventListener("click", function(){
@@ -74,7 +83,7 @@
       }
       $("home-error").hidden = true;
       state.nombre = nombre;
-      state.fecha = $("in-fecha").value;
+      state.fecha = $("in-fecha").value || fechaLocalISO();
       var modo = el.getAttribute("data-modo");
       state.cola = (modo==="ambos") ? ["serigrafia","rotograbado"] : [modo];
       state.indice = 0;
@@ -308,7 +317,8 @@
     };
 
     var esCombinado = claves.length > 1;
-    var today = new Date().toLocaleDateString("es-ES", {year:"numeric", month:"long", day:"numeric"});
+    // La fecha bajo el logo es la misma que eligió el alumno al inicio
+    var today = formatoFechaLegible(state.fecha);
 
     var totalAciertos = 0, totalPreguntas = 0;
     claves.forEach(function(clave){
@@ -332,7 +342,7 @@
       doc.text("Reporte de Examen", margin, 15);
       doc.setFont("helvetica","normal");
       doc.setFontSize(10.5);
-      doc.text("Insumos y/o Materia Prima" + (esCombinado ? " — Serigrafía y Rotograbado" : " — " + state.resultados[claves[0]].titulo.split("—")[1].trim()), margin, 23);
+      doc.text("Conocimiento en Insumos y/o Materia Prima" + (esCombinado ? " — Serigrafía y Rotograbado" : " — " + state.resultados[claves[0]].titulo.split("—")[1].trim()), margin, 23);
 
       if(logo){
         var boxW=34, boxH=15, pad=2;
@@ -555,7 +565,7 @@
   function reiniciar(){
     state = {nombre:"", fecha:"", cola:[], indice:0, resultados:{}};
     $("in-nombre").value = "";
-    $("in-fecha").value = new Date().toISOString().slice(0,10);
+    $("in-fecha").value = fechaLocalISO();
     mostrar("screen-home");
   }
 
